@@ -5,7 +5,6 @@ namespace HiEvents\Http\Actions\Reports;
 use HiEvents\DomainObjects\Enums\OrganizerReportTypes;
 use HiEvents\DomainObjects\Enums\Permission;
 use HiEvents\DomainObjects\OrganizerDomainObject;
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\Http\Actions\BaseAction;
 use HiEvents\Http\Request\Report\GetOrganizerReportRequest;
 use HiEvents\Services\Application\Handlers\Reports\DTO\GetOrganizerReportDTO;
@@ -30,7 +29,7 @@ class GetOrganizerReportAction extends BaseAction
      */
     public function __invoke(GetOrganizerReportRequest $request, int $organizerId, string $reportType): JsonResponse
     {
-        $this->isActionAuthorized($organizerId, OrganizerDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($organizerId, OrganizerDomainObject::class);
 
         $this->validateDateRange($request);
 

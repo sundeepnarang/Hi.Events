@@ -4,7 +4,6 @@ namespace HiEvents\Http\Actions\Events\Stats;
 
 use HiEvents\DomainObjects\Enums\Permission;
 use HiEvents\DomainObjects\EventDomainObject;
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\Http\Actions\BaseAction;
 use HiEvents\Services\Application\Handlers\Event\DTO\EventStatsRequestDTO;
 use HiEvents\Services\Application\Handlers\Event\GetEventStatsHandler;
@@ -29,7 +28,7 @@ class GetEventStatsAction extends BaseAction
      */
     public function __invoke(int $eventId, Request $request): JsonResponse
     {
-        $this->isActionAuthorized($eventId, EventDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($eventId, EventDomainObject::class);
 
         $validated = $this->validateDateRange($request);
 

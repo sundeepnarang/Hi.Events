@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace HiEvents\Http\Actions\Products;
 
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\DomainObjects\EventDomainObject;
 use HiEvents\DomainObjects\Generated\ProductDomainObjectAbstract;
 use HiEvents\DomainObjects\ProductDomainObject;
@@ -28,7 +27,7 @@ class GetProductAction extends BaseAction
 
     public function __invoke(int $eventId, int $productId): JsonResponse|Response
     {
-        $this->isActionAuthorized($eventId, EventDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($eventId, EventDomainObject::class);
 
         $product = $this->productRepository
             ->loadRelation(TaxAndFeesDomainObject::class)

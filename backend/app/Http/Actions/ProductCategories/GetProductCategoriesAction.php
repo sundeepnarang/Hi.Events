@@ -2,7 +2,6 @@
 
 namespace HiEvents\Http\Actions\ProductCategories;
 
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\DomainObjects\EventDomainObject;
 use HiEvents\Http\Actions\BaseAction;
 use HiEvents\Resources\ProductCategory\ProductCategoryResource;
@@ -17,7 +16,7 @@ class GetProductCategoriesAction extends BaseAction
 
     public function __invoke(int $eventId): JsonResponse
     {
-        $this->isActionAuthorized($eventId, EventDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($eventId, EventDomainObject::class);
 
         $categories = $this->getProductCategoriesHandler->handle($eventId);
 

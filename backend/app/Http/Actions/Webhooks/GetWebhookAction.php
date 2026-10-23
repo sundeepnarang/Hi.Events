@@ -4,7 +4,6 @@ namespace HiEvents\Http\Actions\Webhooks;
 
 use HiEvents\DomainObjects\Enums\Permission;
 use HiEvents\DomainObjects\EventDomainObject;
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\Http\Actions\BaseAction;
 use HiEvents\Http\Attributes\RequiresPermission;
 use HiEvents\Resources\Webhook\WebhookResource;
@@ -20,7 +19,7 @@ class GetWebhookAction extends BaseAction
 
     public function __invoke(int $eventId, int $webhookId): JsonResponse
     {
-        $this->isActionAuthorized($eventId, EventDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($eventId, EventDomainObject::class);
 
         $webhook = $this->getWebhookHandler->handle(
             webhookId: $webhookId,

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace HiEvents\Http\Actions\Affiliates;
 
 use HiEvents\DomainObjects\AffiliateDomainObject;
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\DomainObjects\EventDomainObject;
 use HiEvents\Http\Actions\BaseAction;
 use HiEvents\Repository\Interfaces\AffiliateRepositoryInterface;
@@ -19,7 +18,7 @@ class GetAffiliatesAction extends BaseAction
 
     public function __invoke(Request $request, int $eventId): JsonResponse
     {
-        $this->isActionAuthorized($eventId, EventDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($eventId, EventDomainObject::class);
 
         $affiliates = $this->affiliateRepository->findByEventId($eventId, $this->getPaginationQueryParams($request));
 
