@@ -16,8 +16,9 @@ use HiEvents\Repository\Interfaces\EventRepositoryInterface;
 use HiEvents\Repository\Interfaces\OrderRepositoryInterface;
 use HiEvents\Services\Domain\Email\MailBuilderService;
 use HiEvents\Services\Domain\Mail\SendOrderDetailsService;
+use HiEvents\Services\Domain\Mail\TeamOrderNotificationRecipientService;
 use Illuminate\Mail\Mailer;
-use Mockery;
+use Mockery as m;
 use Mockery\MockInterface;
 use Tests\TestCase;
 
@@ -35,16 +36,19 @@ class SendOrderDetailsServiceTest extends TestCase
 
     private MailBuilderService|MockInterface $mailBuilderService;
 
+    private TeamOrderNotificationRecipientService|MockInterface $teamRecipientService;
+
     private SendOrderDetailsService $service;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->orderRepository = Mockery::mock(OrderRepositoryInterface::class);
-        $this->eventRepository = Mockery::mock(EventRepositoryInterface::class);
-        $this->mailer = Mockery::mock(Mailer::class);
-        $this->mailBuilderService = Mockery::mock(MailBuilderService::class);
+        $this->orderRepository = m::mock(OrderRepositoryInterface::class);
+        $this->eventRepository = m::mock(EventRepositoryInterface::class);
+        $this->mailer = m::mock(Mailer::class);
+        $this->mailBuilderService = m::mock(MailBuilderService::class);
+        $this->teamRecipientService = m::mock(TeamOrderNotificationRecipientService::class);
 
         $this->orderRepository->shouldReceive('loadRelation')->andReturnSelf();
         $this->eventRepository->shouldReceive('loadRelation')->andReturnSelf();
@@ -54,6 +58,7 @@ class SendOrderDetailsServiceTest extends TestCase
             $this->orderRepository,
             $this->mailer,
             $this->mailBuilderService,
+            $this->teamRecipientService,
         );
     }
 
@@ -98,14 +103,14 @@ class SendOrderDetailsServiceTest extends TestCase
             ->with(self::EVENT_ID)
             ->andReturn($event);
 
-        $mockOrderSummaryMail = Mockery::mock(OrderSummary::class);
+        $mockOrderSummaryMail = m::mock(OrderSummary::class);
 
         $this->mailBuilderService->shouldReceive('buildOrderSummaryMail')
             ->once()
-            ->with($order, $event, $eventSettings, $organizer, null, null)
+            ->with($order, $event, $eventSettings, $organizer, null)
             ->andReturn($mockOrderSummaryMail);
 
-        $buyerMailerPending = Mockery::mock();
+        $buyerMailerPending = m::mock();
         $buyerMailerPending->shouldReceive('locale')
             ->once()
             ->with('en')
@@ -114,10 +119,10 @@ class SendOrderDetailsServiceTest extends TestCase
             ->once()
             ->with($mockOrderSummaryMail);
 
-        $organizerMailerPending = Mockery::mock();
+        $organizerMailerPending = m::mock();
         $organizerMailerPending->shouldReceive('send')
             ->once()
-            ->with(Mockery::type(OrderSummaryForOrganizer::class));
+            ->with(m::type(OrderSummaryForOrganizer::class));
 
         $this->mailer->shouldReceive('to')
             ->once()
@@ -128,6 +133,11 @@ class SendOrderDetailsServiceTest extends TestCase
             ->once()
             ->with('organizer@example.com')
             ->andReturn($organizerMailerPending);
+
+        $this->teamRecipientService->shouldReceive('recipientsFor')
+            ->once()
+            ->with($event, null)
+            ->andReturn([]);
 
         $this->service->sendOrderSummaryAndTicketEmails($order);
     }
@@ -163,14 +173,14 @@ class SendOrderDetailsServiceTest extends TestCase
             ->with(self::EVENT_ID)
             ->andReturn($event);
 
-        $buyerMailerPending = Mockery::mock();
+        $buyerMailerPending = m::mock();
         $buyerMailerPending->shouldReceive('locale')
             ->once()
             ->with('en')
             ->andReturnSelf();
         $buyerMailerPending->shouldReceive('send')
             ->once()
-            ->with(Mockery::type(OrderFailed::class));
+            ->with(m::type(OrderFailed::class));
 
         $this->mailer->shouldReceive('to')
             ->once()
@@ -178,5 +188,11 @@ class SendOrderDetailsServiceTest extends TestCase
             ->andReturn($buyerMailerPending);
 
         $this->service->sendOrderSummaryAndTicketEmails($order);
+    }
+
+    protected function tearDown(): void
+    {
+        m::close();
+        parent::tearDown();
     }
 }

@@ -7,9 +7,14 @@ use HiEvents\Enterprise\Licensing\Http\Middleware\ApplyLicenceSimulation;
 use HiEvents\Enterprise\Licensing\Http\Middleware\RequireLicensedFeature;
 use HiEvents\Http\Middleware\ApplySsrClientIp;
 use HiEvents\Http\Middleware\Authenticate;
+use HiEvents\Http\Middleware\CacheGuestJsonResponse;
 use HiEvents\Http\Middleware\CheckTokenAndIp;
 use HiEvents\Http\Middleware\EncryptCookies;
+use HiEvents\Http\Middleware\EnforceAccountUserAccess;
 use HiEvents\Http\Middleware\EnsureAccountIsNotPendingDeletion;
+use HiEvents\Http\Middleware\EnsureLifecycleEmailsAvailable;
+use HiEvents\Http\Middleware\EnsureTokenNotRevoked;
+use HiEvents\Http\Middleware\EnsureTwoFactorEnrolled;
 use HiEvents\Http\Middleware\HandleDeprecatedTimezones;
 use HiEvents\Http\Middleware\LogImpersonationMiddleware;
 use HiEvents\Http\Middleware\PreventRequestForgery;
@@ -77,8 +82,11 @@ class Kernel extends HttpKernel
         'api' => [
             ThrottleRequests::class.':api',
             SubstituteBindings::class,
+            EnsureTokenNotRevoked::class,
             SetAccountContext::class,
             EnsureAccountIsNotPendingDeletion::class,
+            EnforceAccountUserAccess::class,
+            EnsureTwoFactorEnrolled::class,
             SetUserLocaleMiddleware::class,
             LogImpersonationMiddleware::class,
         ],
@@ -96,7 +104,9 @@ class Kernel extends HttpKernel
         'auth.basic' => AuthenticateWithBasicAuth::class,
         'box-office.session' => AuthenticateBoxOfficeSession::class,
         'ee.licensed' => RequireLicensedFeature::class,
+        'lifecycle-emails' => EnsureLifecycleEmailsAvailable::class,
         'auth.session' => AuthenticateSession::class,
+        'cache.guest' => CacheGuestJsonResponse::class,
         'cache.headers' => SetCacheHeaders::class,
         'can' => Authorize::class,
         'guest' => RedirectIfAuthenticated::class,

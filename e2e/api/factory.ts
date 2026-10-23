@@ -45,6 +45,7 @@ interface SeedOptions {
   productDescription?: string;
   quantityAvailable?: number;
   waitlistEnabled?: boolean;
+  hideWhenSoldOut?: boolean;
   showQuantityRemaining?: boolean;
   taxIds?: number[];
   prices?: { price: number; label?: string; initial_quantity_available?: number }[];
@@ -64,6 +65,12 @@ export const futureStartDate = (): string => {
   date.setDate(date.getDate() + 30);
   date.setHours(21, 0, 0, 0);
   return date.toISOString();
+};
+
+export const tomorrowUtcDate = (): string => {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
 };
 
 const pastStartDate = (): string => {
@@ -118,6 +125,7 @@ export async function createLiveEventWithProduct(api: ApiClient, opts: SeedOptio
       ...priceEntry,
     })),
     ...(opts.waitlistEnabled !== undefined ? { waitlist_enabled: opts.waitlistEnabled } : {}),
+    ...(opts.hideWhenSoldOut !== undefined ? { hide_when_sold_out: opts.hideWhenSoldOut } : {}),
     ...(opts.showQuantityRemaining !== undefined ? { show_quantity_remaining: opts.showQuantityRemaining } : {}),
     ...(opts.sequentialTierReleaseEnabled !== undefined ? { sequential_tier_release_enabled: opts.sequentialTierReleaseEnabled } : {}),
     ...(opts.taxIds ? { tax_and_fee_ids: opts.taxIds } : {}),
@@ -388,7 +396,7 @@ export async function createRecurringLiveEvent(
 
   await api.generateOccurrences(event.id, {
     frequency: 'weekly',
-    range: { type: 'count', count },
+    range: { type: 'count', count, start: tomorrowUtcDate() },
     days_of_week: ['friday'],
     times_of_day: ['19:00'],
     duration_minutes: 120,
@@ -591,7 +599,7 @@ async function createDraftRecurringEvent(api: ApiClient, organizerId: number, co
   await setAttendeeDetailsCollection(api, event.id, 'PER_TICKET');
   await api.generateOccurrences(event.id, {
     frequency: 'weekly',
-    range: { type: 'count', count },
+    range: { type: 'count', count, start: tomorrowUtcDate() },
     days_of_week: ['friday'],
     times_of_day: ['19:00'],
     duration_minutes: 120,

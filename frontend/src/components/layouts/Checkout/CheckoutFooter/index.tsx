@@ -3,7 +3,7 @@ import {t} from "@lingui/macro";
 import {IconShoppingCartDown, IconShoppingCartUp} from "@tabler/icons-react";
 import classes from "./CheckoutFooter.module.scss";
 import {Event, Order, Question} from "../../../../types.ts";
-import {CheckoutSidebar} from "../CheckoutSidebar";
+
 import {ReactNode, useState} from "react";
 import classNames from "classnames";
 
@@ -28,7 +28,7 @@ export const CheckoutFooter = ({isLoading, buttonContent, event, order, orderQue
             {isSidebarOpen && <div className={classes.overlay} onClick={() => setIsSidebarOpen(false)}/>}
 
             <div className={classNames(classes.footer, isOrderComplete ? classes.orderComplete : '')}>
-                {isSidebarOpen && <CheckoutSidebar event={event} order={order} className={classes.sidebar}/>}
+                
                 {!isOrderComplete && !hasRequiredConsent && (
                     <div className={classes.buttons}>
                         <Checkbox

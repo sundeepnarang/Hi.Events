@@ -2,14 +2,15 @@
 
 namespace HiEvents\Http\Actions\Organizers\Webhooks;
 
+use HiEvents\DomainObjects\Enums\Permission;
 use HiEvents\DomainObjects\OrganizerDomainObject;
-use HiEvents\DomainObjects\WebhookLogDomainObject;
-use HiEvents\DomainObjects\Enums\Role;
 use HiEvents\Http\Actions\BaseAction;
+use HiEvents\Http\Attributes\RequiresPermission;
 use HiEvents\Resources\Webhook\WebhookLogResource;
 use HiEvents\Services\Application\Handlers\Webhook\GetWebhookLogsHandler;
 use Illuminate\Http\JsonResponse;
 
+#[RequiresPermission(Permission::VIEW_FINANCIALS)]
 class GetOrganizerWebhookLogsAction extends BaseAction
 {
     public function __construct(
@@ -18,7 +19,7 @@ class GetOrganizerWebhookLogsAction extends BaseAction
 
     public function __invoke(int $organizerId, int $webhookId): JsonResponse
     {
-        $this->isActionAuthorized($organizerId, OrganizerDomainObject::class, Role::READONLY);
+        $this->isActionAuthorized($organizerId, OrganizerDomainObject::class);
 
         $webhookLogs = $this->getWebhookLogsHandler->handle(
             webhookId: $webhookId,
@@ -26,10 +27,6 @@ class GetOrganizerWebhookLogsAction extends BaseAction
             eventId: null,
             organizerId: $organizerId,
         );
-
-        $webhookLogs = $webhookLogs->sortBy(function (WebhookLogDomainObject $webhookLog) {
-            return $webhookLog->getId();
-        }, SORT_REGULAR, true);
 
         return $this->resourceResponse(
             resource: WebhookLogResource::class,

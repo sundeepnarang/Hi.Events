@@ -42,6 +42,14 @@ export interface EventRecord {
   title: string;
   slug: string;
   status: EventStatus;
+  type?: EventType;
+  start_date?: string | null;
+  end_date?: string | null;
+  timezone?: string;
+  currency?: string;
+  category?: string;
+  description?: string | null;
+  organizer_id?: number;
 }
 
 export type EventImageType = 'EVENT_COVER' | 'TICKET_LOGO';
@@ -79,6 +87,7 @@ export interface CreateEventPayload {
   organizer_id: number;
   start_date: string;
   end_date?: string;
+  description?: string;
   category: string;
   currency?: string;
   timezone?: string;
@@ -107,6 +116,7 @@ export interface CreateProductPayload {
   is_hidden_without_promo_code?: boolean;
   show_quantity_remaining?: boolean;
   waitlist_enabled?: boolean;
+  hide_when_sold_out?: boolean;
   sale_start_date?: string;
   sale_end_date?: string;
   sequential_tier_release_enabled?: boolean;
@@ -354,7 +364,11 @@ export interface InviteUserPayload {
   first_name: string;
   last_name?: string;
   email: string;
-  role: 'ADMIN' | 'ORGANIZER';
+  role: 'ADMIN' | 'ORGANIZER' | 'VIEWER';
+  access_scope?: 'ACCOUNT' | 'RESTRICTED';
+  organizer_ids?: number[];
+  event_ids?: number[];
+  permissions?: Partial<Record<'VIEW_FINANCIALS' | 'ISSUE_REFUNDS', boolean>>;
 }
 
 export interface RecurrenceRule {
