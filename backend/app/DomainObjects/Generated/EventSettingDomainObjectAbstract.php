@@ -137,6 +137,8 @@ abstract class EventSettingDomainObjectAbstract extends AbstractDomainObject
 
     final public const IS_INVITE_ONLY = 'is_invite_only';
 
+    final public const SHOW_DATA_COLLECTION_DISCLAIMER = 'show_data_collection_disclaimer';
+
     protected int $id;
 
     protected int $event_id;
@@ -261,6 +263,8 @@ abstract class EventSettingDomainObjectAbstract extends AbstractDomainObject
 
     protected bool $is_invite_only = false;
 
+    protected bool $show_data_collection_disclaimer = true;
+
     public function toArray(): array
     {
         return [
@@ -326,6 +330,7 @@ abstract class EventSettingDomainObjectAbstract extends AbstractDomainObject
             'get_tickets_button_text' => $this->get_tickets_button_text ?? null,
             'homepage_sections' => $this->homepage_sections ?? null,
             'is_invite_only' => $this->is_invite_only ?? null,
+            'show_data_collection_disclaimer' => $this->show_data_collection_disclaimer ?? null,
         ];
     }
 
@@ -1072,5 +1077,17 @@ abstract class EventSettingDomainObjectAbstract extends AbstractDomainObject
     public function getIsInviteOnly(): bool
     {
         return $this->is_invite_only;
+    }
+
+    public function setShowDataCollectionDisclaimer(bool $show_data_collection_disclaimer): self
+    {
+        $this->show_data_collection_disclaimer = $show_data_collection_disclaimer;
+
+        return $this;
+    }
+
+    public function getShowDataCollectionDisclaimer(): bool
+    {
+        return $this->show_data_collection_disclaimer;
     }
 }

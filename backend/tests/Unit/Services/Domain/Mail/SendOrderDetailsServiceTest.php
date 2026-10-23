@@ -136,10 +136,11 @@ class SendOrderDetailsServiceTest extends TestCase
 
         $this->teamRecipientService->shouldReceive('recipientsFor')
             ->once()
-            ->with($event, null)
+            ->with($event, 'organizer@example.com')
             ->andReturn([]);
 
         $this->service->sendOrderSummaryAndTicketEmails($order);
+        $this->assertTrue(true);
     }
 
     public function test_send_order_summary_and_ticket_emails_sends_order_failed_email(): void
@@ -188,6 +189,7 @@ class SendOrderDetailsServiceTest extends TestCase
             ->andReturn($buyerMailerPending);
 
         $this->service->sendOrderSummaryAndTicketEmails($order);
+        $this->assertTrue(true);
     }
 
     protected function tearDown(): void

@@ -17,6 +17,7 @@ class EventSetting extends BaseModel
             'homepage_sections' => 'array',
             'tracking_pixels' => 'array',
             'is_invite_only' => 'boolean',
+            'show_data_collection_disclaimer' => 'boolean',
         ];
     }
 }

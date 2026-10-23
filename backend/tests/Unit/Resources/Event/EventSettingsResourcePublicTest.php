@@ -72,4 +72,15 @@ class EventSettingsResourcePublicTest extends TestCase
         $this->assertArrayHasKey('is_invite_only', $resource);
         $this->assertFalse($resource['is_invite_only']);
     }
+
+    public function test_public_resource_exposes_show_data_collection_disclaimer(): void
+    {
+        $settings = (new EventSettingDomainObject)
+            ->setShowDataCollectionDisclaimer(true);
+
+        $resource = (new EventSettingsResourcePublic($settings))->toArray(Request::create('/'));
+
+        $this->assertArrayHasKey('show_data_collection_disclaimer', $resource);
+        $this->assertTrue($resource['show_data_collection_disclaimer']);
+    }
 }
