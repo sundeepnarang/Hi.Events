@@ -87,7 +87,7 @@ const ProductWidget = () => {
     const tickets = (
         <SelectProducts
             key={`${config.products?.join(',')}|${config.categories?.join(',')}|${config.occurrence_id ?? ''}|${promoCodeValid ? config.promo_code : ''}`}
-            widgetMode={isPreview ? 'preview' : 'embedded'}
+            widgetMode={isPreview ? 'preview' : (config.checkout === 'new-tab' ? 'embedded' : 'normal')}
             checkoutMode={config.checkout === 'new-tab' ? 'new-tab' : 'modal'}
             event={event}
             colors={appearance.colors}

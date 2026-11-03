@@ -304,9 +304,7 @@ const SelectProducts = (props: SelectProductsProps) => {
                 }
 
                 if (props.widgetMode === 'embedded') {
-                    const parentSupportsModal = props.checkoutMode !== 'new-tab' && !!getEmbedParentUrl();
-
-                    if (!parentSupportsModal) {
+                    if (props.checkoutMode === 'new-tab') {
                         window.open(
                             buildCheckoutPath(eventId, data.data.short_id, sessionId, {utm_source: 'embedded_widget', ...checkoutParams}),
                             '_blank',
@@ -316,11 +314,15 @@ const SelectProducts = (props: SelectProductsProps) => {
                         return;
                     }
 
-                    window.parent.postMessage(
-                        {type: 'hievents:open-checkout', path: pathWithSession},
-                        getParentOrigin() || '*'
-                    );
-                    return;
+                    if (getEmbedParentUrl()) {
+                        window.parent.postMessage(
+                            {type: 'hievents:open-checkout', path: pathWithSession},
+                            getParentOrigin() || '*'
+                        );
+                        return;
+                    }
+
+                    return navigate(pathWithSession);
                 }
 
                 return navigate(pathWithSession);

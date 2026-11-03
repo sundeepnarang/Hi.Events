@@ -50,3 +50,8 @@ The `SoSChangesV2` branch maintains specific custom behaviors that must be prese
 10. **Translation Merges:**
     - When merging upstream `.po` catalogs, never drop SoS-specific message strings (e.g., invitation card notices, custom consent text).
     - Always recompile catalogs with Lingui (`yarn messages:compile`) after resolving merge conflicts.
+
+11. **In-Iframe Widget Checkout (widgetMode='normal'):**
+    - In `ProductWidget/index.tsx`, `SelectProducts` must use `widgetMode={isPreview ? 'preview' : (config.checkout === 'new-tab' ? 'embedded' : 'normal')}`.
+    - In `SelectProducts/index.tsx`, when `props.widgetMode === 'embedded'` but `props.checkoutMode !== 'new-tab'` and `!getEmbedParentUrl()`, it must navigate within the iframe rather than attempting `window.open` and showing the premature "You are now registered!" overlay.
+    - This ensures ticket widgets embedded in iframe popups (such as on `sos.org`) navigate to checkout within the same iframe, preventing mobile browser popup blockers and eliminating misleading registration confirmation messages.
