@@ -55,3 +55,6 @@ The `SoSChangesV2` branch maintains specific custom behaviors that must be prese
     - In `ProductWidget/index.tsx`, `SelectProducts` must use `widgetMode={isPreview ? 'preview' : (config.checkout === 'new-tab' ? 'embedded' : 'normal')}`.
     - In `SelectProducts/index.tsx`, when `props.widgetMode === 'embedded'` but `props.checkoutMode !== 'new-tab'` and `!getEmbedParentUrl()`, it must navigate within the iframe rather than attempting `window.open` and showing the premature "You are now registered!" overlay.
     - This ensures ticket widgets embedded in iframe popups (such as on `sos.org`) navigate to checkout within the same iframe, preventing mobile browser popup blockers and eliminating misleading registration confirmation messages.
+
+12. **Attendee Broadcast Email Header:**
+    - In `backend/resources/views/emails/event/message.blade.php`, the disclaimer header (`This message is from :organizer, not from :platform.`) is commented out using Blade comment syntax `{{-- ... --}}` while preserving `$organizerName`, ensuring the disclaimer is omitted from attendee emails without drifting unnecessarily from upstream.
