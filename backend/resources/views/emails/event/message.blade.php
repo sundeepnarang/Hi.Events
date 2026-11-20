@@ -13,7 +13,7 @@
 </div>
 --}}
 
-{!! $messageData->message !!}
+{!! preg_replace('/^[ \t]+/m', '', $messageData->message) !!}
 
 {!! $eventSettings->getGetEmailFooterHtml() !!}
 

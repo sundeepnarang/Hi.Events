@@ -20,6 +20,7 @@ use HiEvents\Repository\Interfaces\MessageRepositoryInterface;
 use HiEvents\Repository\Interfaces\OrderRepositoryInterface;
 use HiEvents\Repository\Interfaces\UserRepositoryInterface;
 use HiEvents\Services\Application\Handlers\Message\DTO\SendMessageDTO;
+use HiEvents\Services\Infrastructure\Email\LiquidTemplateRenderer;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpKernel\Log\Logger;
@@ -36,6 +37,7 @@ class SendEventEmailMessagesService
         private readonly UserRepositoryInterface $userRepository,
         private readonly Logger $logger,
         private readonly Dispatcher $dispatcher,
+        private readonly ?LiquidTemplateRenderer $liquidRenderer = null,
     ) {}
 
     /**
@@ -136,10 +138,12 @@ class SendEventEmailMessagesService
             return;
         }
 
+        $personalizedMessage = $this->renderPersonalizedMessage($messageData, $event, order: $order);
+
         $this->sendMessage(
             emailAddress: $order->getEmail(),
             fullName: $order->getFullName(),
-            messageData: $messageData,
+            messageData: $personalizedMessage,
             event: $event,
         );
     }
@@ -159,10 +163,12 @@ class SendEventEmailMessagesService
 
             $sentEmails[] = $attendee->getEmail();
 
+            $personalizedMessage = $this->renderPersonalizedMessage($messageData, $event, attendee: $attendee);
+
             $this->sendMessage(
                 emailAddress: $attendee->getEmail(),
                 fullName: $attendee->getFullName(),
-                messageData: $messageData,
+                messageData: $personalizedMessage,
                 event: $event,
             );
         });
@@ -224,10 +230,12 @@ class SendEventEmailMessagesService
 
         $user = $this->userRepository->findById($messageData->sent_by_user_id);
 
+        $personalizedMessage = $this->renderPersonalizedMessage($messageData, $event);
+
         $this->sendMessage(
             emailAddress: $user->getEmail(),
             fullName: $user->getFullName(),
-            messageData: $messageData,
+            messageData: $personalizedMessage,
             event: $event,
         );
     }
@@ -253,13 +261,80 @@ class SendEventEmailMessagesService
                 return;
             }
 
+            $personalizedMessage = $this->renderPersonalizedMessage($messageData, $event, order: $order);
+
             $this->sendMessage(
                 emailAddress: $order->getEmail(),
                 fullName: $order->getFullName(),
-                messageData: $messageData,
+                messageData: $personalizedMessage,
                 event: $event,
             );
         });
+    }
+
+    private function renderPersonalizedMessage(
+        SendMessageDTO $messageData,
+        EventDomainObject $event,
+        ?AttendeeDomainObject $attendee = null,
+        ?OrderDomainObject $order = null,
+    ): SendMessageDTO {
+        if (! str_contains($messageData->message, '{{')) {
+            return $messageData;
+        }
+
+        $renderer = $this->liquidRenderer ?? app(LiquidTemplateRenderer::class);
+
+        $firstName = $attendee?->getFirstName() ?? $order?->getFirstName();
+        $lastName = $attendee?->getLastName() ?? $order?->getLastName();
+        $fullName = $attendee?->getFullName() ?? $order?->getFullName();
+        $email = $attendee?->getEmail() ?? $order?->getEmail();
+
+        $eventTitle = '';
+        try {
+            $eventTitle = $event->getTitle();
+        } catch (\Throwable) {
+        }
+
+        $context = [
+            'attendee' => [
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'name' => $fullName,
+                'email' => $email,
+            ],
+            'event' => [
+                'title' => $eventTitle,
+            ],
+        ];
+
+        try {
+            $rendered = $renderer->render($messageData->message, $context);
+
+            return new SendMessageDTO(
+                account_id: $messageData->account_id,
+                event_id: $messageData->event_id,
+                subject: $messageData->subject,
+                message: $rendered,
+                type: $messageData->type,
+                is_test: $messageData->is_test,
+                send_copy_to_current_user: $messageData->send_copy_to_current_user,
+                sent_by_user_id: $messageData->sent_by_user_id,
+                order_id: $messageData->order_id,
+                order_statuses: $messageData->order_statuses,
+                id: $messageData->id,
+                attendee_ids: $messageData->attendee_ids,
+                product_ids: $messageData->product_ids,
+                scheduled_at: $messageData->scheduled_at,
+                event_occurrence_id: $messageData->event_occurrence_id,
+                event_occurrence_ids: $messageData->event_occurrence_ids,
+            );
+        } catch (\Throwable $e) {
+            $this->logger->error('Failed to render Liquid tokens for message: '.$e->getMessage(), [
+                'message_id' => $messageData->id,
+            ]);
+
+            return $messageData;
+        }
     }
 
     private function sendMessage(

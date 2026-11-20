@@ -40,6 +40,8 @@ class SendEventEmailMessagesServiceTest extends TestCase
 
     private array $statusUpdates = [];
 
+    private ?\Closure $onDispatch = null;
+
     protected function tearDown(): void
     {
         Mockery::close();
@@ -133,6 +135,42 @@ class SendEventEmailMessagesServiceTest extends TestCase
         $this->assertSame(['one@example.com', 'two@example.com'], $this->recipients);
     }
 
+    public function test_live_message_resolves_liquid_attendee_tokens(): void
+    {
+        $dispatchedMessages = [];
+        $this->onDispatch = function (SendEventEmailJob $job) use (&$dispatchedMessages) {
+            $messageData = (fn () => $this->messageData)->call($job);
+            $dispatchedMessages[] = $messageData->message;
+        };
+
+        $service = $this->makeService(
+            orders: [],
+            attendees: [
+                (new AttendeeDomainObject)
+                    ->setEmail('attendee@example.com')
+                    ->setFirstName('Abhishek')
+                    ->setLastName('Duggal'),
+            ],
+        );
+
+        $messageData = new SendMessageDTO(
+            account_id: 1,
+            event_id: 10,
+            subject: 'Reminder',
+            message: 'Hi {{ attendee.first_name | default: \'there\' }},',
+            type: MessageTypeEnum::ALL_ATTENDEES,
+            is_test: false,
+            send_copy_to_current_user: false,
+            sent_by_user_id: 99,
+            id: 1,
+        );
+
+        $service->send($messageData);
+
+        $this->assertCount(1, $dispatchedMessages);
+        $this->assertSame('Hi Abhishek,', $dispatchedMessages[0]);
+    }
+
     private function makeService(array $orders, array $attendees): SendEventEmailMessagesService
     {
         $event = (new EventDomainObject)
@@ -173,6 +211,9 @@ class SendEventEmailMessagesServiceTest extends TestCase
         $dispatcher->shouldReceive('dispatch')
             ->andReturnUsing(function (SendEventEmailJob $job) {
                 $this->recipients[] = (fn () => $this->email)->call($job);
+                if ($this->onDispatch !== null) {
+                    ($this->onDispatch)($job);
+                }
             });
 
         return new SendEventEmailMessagesService(

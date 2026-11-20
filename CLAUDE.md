@@ -56,5 +56,9 @@ The `SoSChangesV2` branch maintains specific custom behaviors that must be prese
     - In `SelectProducts/index.tsx`, when `props.widgetMode === 'embedded'` but `props.checkoutMode !== 'new-tab'` and `!getEmbedParentUrl()`, it must navigate within the iframe rather than attempting `window.open` and showing the premature "You are now registered!" overlay.
     - This ensures ticket widgets embedded in iframe popups (such as on `sos.org`) navigate to checkout within the same iframe, preventing mobile browser popup blockers and eliminating misleading registration confirmation messages.
 
-12. **Attendee Broadcast Email Header:**
+12. **Attendee Broadcast Email Header & HTML Indentation Strip:**
     - In `backend/resources/views/emails/event/message.blade.php`, the disclaimer header (`This message is from :organizer, not from :platform.`) is commented out using Blade comment syntax `{{-- ... --}}` while preserving `$organizerName`, ensuring the disclaimer is omitted from attendee emails without drifting unnecessarily from upstream.
+    - Strips leading line whitespace from `$messageData->message` via `preg_replace('/^[ \t]+/m', '', $messageData->message)` so CommonMark Markdown parsing in `<x-mail::message>` never misinterprets indented HTML markup as `<pre><code>` code blocks.
+
+13. **Liquid Token Personalization in Attendee Messages:**
+    - In `backend/app/Services/Domain/Mail/SendEventEmailMessagesService.php`, evaluates Liquid template variables (`attendee.first_name`, `attendee.last_name`, `attendee.name`, `attendee.email`, `event.title`) per recipient dynamically via `LiquidTemplateRenderer` before dispatching `SendEventEmailJob`.
