@@ -748,6 +748,7 @@ export const router: RouteObject[] = [
     {
         path: "/widget/:eventId",
         loader: ticketWidgetRouteLoader,
+        handle: {styles: "src/components/layouts/ProductWidget/index.tsx"},
         async lazy() {
             const ProductWidget = await import("./components/layouts/ProductWidget");
             return { Component: ProductWidget.default };
