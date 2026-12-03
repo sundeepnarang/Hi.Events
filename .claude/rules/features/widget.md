@@ -26,3 +26,4 @@ paths:
 - Widget routes render real content on the server, so any input that appears before hydration must stay disabled until `useIsHydrated()` (see `NumberSelector`), or the visitor's input is wiped.
 - The editor preview loads the real widget route with `Preview=true` and pushes settings over `postMessage`; preview mode never creates orders.
 - Widgets run on third-party pages: keep widget routes free of heavy imports, and let the SSR loaders prefetch everything the first paint needs.
+- Keep `handle: {styles: "src/components/layouts/ProductWidget/index.tsx"}` on `/widget/:eventId` in `frontend/src/router.tsx` (preserve this across merges with `develop`) so SSR links the widget stylesheet in `<head>` and skips the white `ssr-loader` overlay that otherwise hides the SSR-rendered form until JS hydrates.
